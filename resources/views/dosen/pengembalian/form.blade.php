@@ -126,7 +126,7 @@
                         <div class="flex gap-2">
                             <input type="text"
                                    id="return-token-input"
-                                   value="{{ old('token', '') }}"
+                                   value="{{ old('token', ($borrowRequest->activeQrToken && $borrowRequest->activeQrToken->type === 'pengembalian' && !$borrowRequest->activeQrToken->isExpired()) ? $borrowRequest->activeQrToken->token : '') }}"
                                    placeholder="Masukkan atau pindai token pengembalian..."
                                    class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
                             <button type="button"
@@ -152,7 +152,7 @@
             <form method="POST" action="{{ route('dosen.pindai-qr.pengembalian') }}" id="return-confirm-form" class="space-y-5">
                 @csrf
                 <input type="hidden" name="borrow_request_id" value="{{ $borrowRequest->id }}">
-                <input type="hidden" name="token" id="return-form-token-hidden" value="{{ old('token', '') }}">
+                <input type="hidden" name="token" id="return-form-token-hidden" value="{{ old('token', ($borrowRequest->activeQrToken && $borrowRequest->activeQrToken->type === 'pengembalian' && !$borrowRequest->activeQrToken->isExpired()) ? $borrowRequest->activeQrToken->token : '') }}">
 
                 <!-- Pilihan Kondisi Barang -->
                 <div>

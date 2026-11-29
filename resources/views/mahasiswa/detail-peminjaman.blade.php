@@ -104,6 +104,33 @@
                     </div>
                 @endif
 
+                @if($requestData->status === 'dipinjam')
+                    <div class="p-5 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <span class="text-xs font-bold text-[#2563EB] block">Pengembalian Fasilitas</span>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                    Fasilitas ini sedang Anda gunakan. Jika sudah selesai, ajukan pengembalian untuk mendapatkan QR Code Pengembalian dan tunjukkan kepada Dosen saat mengembalikan fisik fasilitas.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <form method="POST" action="{{ route('mahasiswa.ajukan-pengembalian', $requestData->id) }}" class="inline">
+                                @csrf
+                                <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-semibold text-xs transition shadow-sm inline-flex items-center gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                                    </svg>
+                                    <span>Ajukan Pengembalian &amp; Tampilkan QR</span>
+                                </button>
+                            </form>
+                            <a href="{{ route('mahasiswa.qr-code', $requestData->id) }}" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition shadow-sm">
+                                Buka Layar QR Code
+                            </a>
+                        </div>
+                    </div>
+                @endif
+
                 @if($requestData->returnRecord)
                     <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5">
                         <span class="text-xs font-bold text-[#059669] block">Catatan Pengembalian (M6):</span>

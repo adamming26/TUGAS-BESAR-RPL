@@ -140,10 +140,26 @@
                                     </x-badge>
                                 </td>
                                 <td class="py-3.5 px-3 text-right">
-                                    <a href="{{ route('mahasiswa.detail-peminjaman', $req->id) }}"
-                                       class="inline-block px-3.5 py-1.5 rounded-xl border border-[#2563EB] text-[#2563EB] hover:bg-[#2563EB] hover:text-white font-semibold text-xs transition">
-                                        Detail
-                                    </a>
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        @if($req->status === 'dipinjam')
+                                            <form method="POST" action="{{ route('mahasiswa.ajukan-pengembalian', $req->id) }}" class="inline">
+                                                @csrf
+                                                <button type="submit"
+                                                        class="inline-block px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-semibold text-xs transition shadow-sm whitespace-nowrap">
+                                                    Ajukan Pengembalian
+                                                </button>
+                                            </form>
+                                        @elseif($req->status === 'disetujui')
+                                            <a href="{{ route('mahasiswa.qr-code', $req->id) }}"
+                                               class="inline-block px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition shadow-sm whitespace-nowrap">
+                                                QR Penyerahan
+                                            </a>
+                                        @endif
+                                        <a href="{{ route('mahasiswa.detail-peminjaman', $req->id) }}"
+                                           class="inline-block px-3.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition whitespace-nowrap">
+                                            Detail
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @empty

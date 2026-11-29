@@ -198,7 +198,8 @@ class MahasiswaController extends Controller
         // Terbitkan QR token pengembalian
         $this->qrCodeService->generateToken($borrowRequest, 'pengembalian');
 
-        return redirect()->route('mahasiswa.peminjaman-saya')->with('success', 'QR Code pengembalian telah diterbitkan. Tunjukkan kepada Dosen saat mengembalikan fasilitas.');
+        return redirect()->route('mahasiswa.qr-code', $borrowRequest->id)
+            ->with('success', 'Pengajuan pengembalian berhasil! Tunjukkan QR Code pengembalian ini kepada Dosen saat verifikasi fisik.');
     }
 
     /**

@@ -51,7 +51,7 @@ class SipafkaWorkflowTest extends TestCase
         // 2. Proteksi role: Mahasiswa tidak boleh akses admin/dashboard
         $this->actingAs($mahasiswa);
         $forbidden = $this->get('/admin/dashboard');
-        $forbidden->assertRedirect(route('mahasiswa.dashboard'));
+        $forbidden->assertForbidden();
 
         // 3. Dosen login
         $dosen = User::where('email', 'dosen@uho.ac.id')->first();

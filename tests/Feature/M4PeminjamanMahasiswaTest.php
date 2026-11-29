@@ -383,4 +383,61 @@ class M4PeminjamanMahasiswaTest extends TestCase
         $detailResponse->assertSee('Dikembalikan sesuai jadwal.');
         $detailResponse->assertSee($this->dosen->name);
     }
+
+    /**
+     * 7. Pengujian Fitur Ajukan Pengembalian & Penerbitan QR Pengembalian oleh Mahasiswa.
+     */
+    public function test_mahasiswa_dapat_mengajukan_pengembalian_dan_menerbitkan_qr_pengembalian(): void
+    {
+        $proyektor = Facility::where('code', 'BRG-01')->firstOrFail();
+
+        $borrowRequest = BorrowRequest::create([
+            'code' => 'REQ-TEST-RETURN-M4',
+            'user_id' => $this->mahasiswa2->id,
+            'type' => 'barang',
+            'facility_id' => $proyektor->id,
+            'borrow_date' => Carbon::now()->toDateString(),
+            'start_time' => '08:00:00',
+            'end_time' => '10:00:00',
+            'duration_hours' => 2,
+            'purpose' => 'Uji coba alur pengembalian barang.',
+            'participant_count' => 1,
+            'status' => 'dipinjam',
+            'approved_by' => $this->dosen->id,
+        ]);
+
+        BorrowItem::create([
+            'borrow_request_id' => $borrowRequest->id,
+            'facility_id' => $proyektor->id,
+            'quantity' => 1,
+        ]);
+
+        // Cek halaman Peminjaman Saya menampilkan tombol Ajukan Pengembalian
+        $peminjamanSayaResponse = $this->actingAs($this->mahasiswa2)->get(route('mahasiswa.peminjaman-saya'));
+        $peminjamanSayaResponse->assertStatus(200);
+        $peminjamanSayaResponse->assertSee('Ajukan Pengembalian');
+
+        // Cek halaman Detail Peminjaman menampilkan tombol Ajukan Pengembalian
+        $detailResponse = $this->actingAs($this->mahasiswa2)->get(route('mahasiswa.detail-peminjaman', $borrowRequest->id));
+        $detailResponse->assertStatus(200);
+        $detailResponse->assertSee('Ajukan Pengembalian &amp; Tampilkan QR', false);
+
+        // Mahasiswa mengeksekusi ajukan pengembalian
+        $returnAction = $this->actingAs($this->mahasiswa2)->post(route('mahasiswa.ajukan-pengembalian', $borrowRequest->id));
+        $returnAction->assertRedirect(route('mahasiswa.qr-code', $borrowRequest->id));
+        $returnAction->assertSessionHas('success');
+
+        // Mengikuti redirect ke layar QR Code Pengembalian
+        $qrPage = $this->actingAs($this->mahasiswa2)->get(route('mahasiswa.qr-code', $borrowRequest->id));
+        $qrPage->assertStatus(200);
+        $qrPage->assertSee('QR Code Pengembalian Fasilitas');
+        $qrPage->assertSee($borrowRequest->code);
+
+        // Verifikasi token pengembalian tersimpan di basis data
+        $this->assertDatabaseHas('qr_tokens', [
+            'borrow_request_id' => $borrowRequest->id,
+            'type' => 'pengembalian',
+            'is_used' => false,
+        ]);
+    }
 }
